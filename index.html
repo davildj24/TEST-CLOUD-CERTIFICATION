@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud ACE – Practice Test</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --blue: #388bfd;
+    --blue-bg: #1c2d4b;
+    --blue-border: #1f6feb;
+    --green: #3fb950;
+    --green-bg: #0f2d1a;
+    --green-border: #238636;
+    --red: #f85149;
+    --red-bg: #2d1313;
+    --red-border: #da3633;
+    --yellow: #d29922;
+    --yellow-bg: #2d2000;
+    --radius: 8px;
+    --radius-sm: 5px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-logo {
+    width: 32px; height: 32px;
+    background: var(--blue);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+  }
+  .header-title { font-weight: 600; font-size: 15px; }
+  .header-sub { font-size: 12px; color: var(--muted); }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .timer {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .timer.warning { color: var(--yellow); border-color: var(--yellow); }
+  .timer.danger { color: var(--red); border-color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 5px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ── MAIN ── */
+  .main { max-width: 800px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .q-num {
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-border);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .q-text { font-size: 15px; font-weight: 500; line-height: 1.55; white-space: pre-wrap; }
+  .q-instruction {
+    font-size: 12px;
+    color: var(--yellow);
+    background: var(--yellow-bg);
+    border: 1px solid var(--yellow);
+    border-radius: var(--radius-sm);
+    padding: 5px 12px;
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    text-align: left;
+    width: 100%;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--blue-border); background: var(--blue-bg); }
+  .opt.selected { border-color: var(--blue-border); background: var(--blue-bg); }
+  .opt.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green); }
+  .opt.wrong   { border-color: var(--red-border);   background: var(--red-bg);   color: var(--red); }
+  .opt.missed  { border-color: var(--green-border); background: var(--green-bg); color: var(--green); opacity: 0.7; }
+  .opt:disabled { cursor: default; }
+
+  .opt-check {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .opt-check.round { border-radius: 50%; }
+  .opt.selected .opt-check { background: var(--blue); border-color: var(--blue); }
+  .opt.correct .opt-check  { background: var(--green); border-color: var(--green); }
+  .opt.wrong .opt-check    { background: var(--red); border-color: var(--red); }
+  .opt.missed .opt-check   { background: var(--green); border-color: var(--green); opacity: 0.7; }
+
+  .check-icon { width: 10px; height: 10px; fill: #fff; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok  { background: var(--green-bg); border: 1px solid var(--green-border); color: var(--green); }
+  .feedback.err { background: var(--red-bg);   border: 1px solid var(--red-border);   color: var(--red); }
+
+  /* ── NAV ── */
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .nav-info { font-size: 13px; color: var(--muted); }
+  .btn-next {
+    padding: 9px 22px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: none;
+    transition: background 0.15s;
+  }
+  .btn-next:hover { background: #1a7fe8; }
+  .btn-next.visible { display: block; }
+  .btn-next.finish { background: var(--green); }
+  .btn-next.finish:hover { background: #2ea043; }
+
+  /* ── RESULTS ── */
+  .results { display: none; }
+  .results.show { display: block; }
+
+  .result-hero {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .result-title { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .result-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .score-display {
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .score-display.pass { color: var(--green); }
+  .score-display.fail { color: var(--red); }
+  .score-label { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+  .grade-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .grade-badge.pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .grade-badge.fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val { font-size: 28px; font-weight: 600; margin-bottom: 3px; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .stat-box.s-correct .stat-val { color: var(--green); }
+  .stat-box.s-wrong .stat-val { color: var(--red); }
+  .stat-box.s-pct .stat-val { color: var(--blue); }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fail-card {
+    background: var(--bg2);
+    border: 1px solid var(--red-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .fail-q { font-size: 14px; font-weight: 500; margin-bottom: 10px; color: var(--text); white-space: pre-wrap; }
+  .fail-row { font-size: 13px; display: flex; gap: 8px; margin-top: 5px; align-items: flex-start; }
+  .fail-label {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; margin-top: 1px; flex-shrink: 0;
+  }
+  .fail-label.yours { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .fail-label.right { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .fail-answer { color: var(--muted); }
+  .fail-answer.ok { color: var(--green); }
+  .fail-num { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+
+  .btn-restart {
+    padding: 10px 26px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn-restart:hover { background: var(--bg3); }
+
+  .restart-row { text-align: center; margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .btn-review {
+    padding: 10px 26px;
+    background: var(--blue);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-review:hover { background: #1a7fe8; }
+
+  /* ── REVIEW MODE ── */
+  .review-section { display: none; }
+  .review-section.show { display: block; }
+  .review-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+  }
+  .review-card.r-correct { border-color: var(--green-border); }
+  .review-card.r-wrong   { border-color: var(--red-border); }
+  .review-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;
+  }
+  .review-badge.ok  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .review-badge.err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  /* ── DRAG & DROP ── */
+  .dd-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+  .dd-col-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .dd-sources { display: flex; flex-direction: column; gap: 8px; }
+  .dd-chip { padding: 9px 13px; background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: var(--radius-sm); font-size: 13px; color: var(--blue); cursor: grab; user-select: none; transition: opacity 0.15s; }
+  .dd-chip:active { cursor: grabbing; }
+  .dd-chip.dragging { opacity: 0.35; }
+  .dd-chip.placed { opacity: 0.3; cursor: default; pointer-events: none; }
+  .dd-chip.correct-chip { background: var(--green-bg); border-color: var(--green-border); color: var(--green); cursor: default; }
+  .dd-chip.wrong-chip { background: var(--red-bg); border-color: var(--red-border); color: var(--red); cursor: default; }
+  .dd-targets { display: flex; flex-direction: column; gap: 12px; }
+  .dd-target-row { display: flex; flex-direction: column; gap: 5px; }
+  .dd-drop { min-height: 40px; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); display: flex; align-items: center; padding: 4px 8px; transition: border-color 0.15s, background 0.15s; }
+  .dd-drop.over { border-color: var(--blue); background: var(--blue-bg); }
+  .dd-drop.correct-drop { border-color: var(--green-border); background: var(--green-bg); border-style: solid; }
+  .dd-drop.wrong-drop { border-color: var(--red-border); background: var(--red-bg); border-style: solid; }
+  .dd-drop .dd-chip { margin: 0; padding: 4px 10px; font-size: 12px; }
+  .dd-purpose { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .dd-check-btn { margin-top: 14px; padding: 9px 20px; background: var(--blue); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; }
+  .dd-check-btn:hover { background: #1a7fe8; }
+  .dd-check-btn:disabled { opacity: 0.4; cursor: default; }
+
+  @media (max-width: 600px) {
+    .dd-wrap { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .main { padding: 16px 12px 48px; }
+    .header { padding: 12px 14px; }
+    .score-display { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">N</div>
+  <div>
+    <div class="header-title">Google Cloud ACE — Practice Exam</div>
+    <div class="header-sub">VCP-NV / 2V0-41.24</div>
+  </div>
+  <div class="header-right">
+    <div class="timer" id="timer">00:00</div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">0 / 48</div>
+</div>
+
+<div class="main">
+
+  <!-- EXAM SECTION -->
+  <div id="examSection">
+    <div class="q-card">
+      <div class="q-header">
+        <span class="q-num" id="qNum">Q1</span>
+        <p class="q-text" id="qText"></p>
+      </div>
+      <div id="qInstruction"></div>
+      <div class="options" id="optsList"></div>
+      <div class="feedback" id="feedbackBox"></div>
+    </div>
+    <div class="nav">
+      <span class="nav-info" id="navInfo"></span>
+      <button class="btn-next" id="btnNext">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SECTION -->
+  <div class="results" id="resultsSection">
+    <div class="result-hero">
+      <div class="result-title">Exam Complete</div>
+      <div class="result-sub">Google Cloud ACE Practice Test</div>
+      <div class="score-display" id="scoreDisplay">0%</div>
+      <div class="score-label" id="scoreLabel">0 correct of 83 questions</div>
+      <span class="grade-badge" id="gradeBadge">—</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box s-correct">
+        <div class="stat-val" id="statCorrect">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-box s-wrong">
+        <div class="stat-val" id="statWrong">0</div>
+        <div class="stat-lbl">Incorrect</div>
+      </div>
+      <div class="stat-box s-pct">
+        <div class="stat-val" id="statTime">0:00</div>
+        <div class="stat-lbl">Time taken</div>
+      </div>
+    </div>
+
+    <div id="failuresWrap"></div>
+
+    <div class="restart-row">
+      <button class="btn-restart" onclick="restart()">↺ Restart Exam</button>
+      <button class="btn-review" onclick="showReview()">Review All Questions</button>
+    </div>
+  </div>
+
+  <!-- REVIEW SECTION -->
+  <div class="review-section" id="reviewSection">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+      <div style="font-size:16px; font-weight:600;">Full Review</div>
+      <button class="btn-restart" onclick="backToResults()">← Back to results</button>
+    </div>
+    <div id="reviewContent"></div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [{"q": "Your company has workloads running on Compute Engine and on-premises. The Google Cloud VPC is connected to your WAN over a VPN. You need to deploy a new Compute Engine instance and ensure that no public Internet traffic can be routed to it. What should you do?", "opts": ["Create the instance without a public IP address.", "Create the instance with Private Google Access enabled.", "Create a deny-all egress firewall rule on the VPC network.", "Create a route on the VPC to route all traffic to the instance over the VPN tunnel."], "correct": [1]}, {"q": "You have just created a new project which will be used to deploy a globally distributed application. You will use Cloud Spanner for data storage. You want to create a Cloud Spanner instance. What should you do first?", "opts": ["Grant yourself the IAM role of Cloud Spanner Admin.", "Create a new VPC network with subnetworks in all desired regions.", "Configure your Cloud Spanner instance to be multi-regional.", "Enable the Cloud Spanner API."], "correct": [3]}, {"q": "Your managed instance group raised an alert stating that new instance creation has failed. You need to maintain the number of running instances specified by the template. What should you do?", "opts": ["Create an instance template with valid syntax and delete any persistent disks with the same name as instance names.", "Create an instance template with valid syntax and verify that the instance name and persistent disk name values are not the same in the template.", "Verify that the instance template being used by the instance group contains valid syntax and delete any persistent disks with the same name as instance names.", "Set the disks.autoDelete property to true in the instance template."], "correct": [1]}, {"q": "You manage an App Engine Service that aggregates and visualizes data from BigQuery. The data resides in a different project. You want your application to be able to read data from the BigQuery dataset. What should you do?", "opts": ["Ask the other team to grant your default App Engine Service account the role of BigQuery Job User.", "Ask the other team to grant your default App Engine Service account the role of BigQuery Data Viewer.", "In Cloud IAM of your project, ensure that the default App Engine service account has the role of BigQuery Data Viewer.", "In Cloud IAM of your project, grant a newly created service account from the other team the role of BigQuery Job User."], "correct": [1]}, {"q": "You are the organization and billing administrator. The engineering team has the Project Creator role. You do not want the engineering team to be able to link projects to the billing account. Only the finance team should be able to link a project to a billing account, but they should not make other project changes. What should you do?", "opts": ["Assign the finance team only the Billing Account User role on the billing account.", "Assign the engineering team only the Billing Account User role on the billing account.", "Assign the finance team the Billing Account User role on the billing account and the Project Billing Manager role on the organization.", "Assign the engineering team the Billing Account User role on the billing account and the Project Billing Manager role on the organization."], "correct": [0]}, {"q": "Your company uses Cloud Storage to store application backup files for disaster recovery purposes. You want to follow Google's recommended practices. Which storage option should you use?", "opts": ["Multi-Regional Storage", "Regional Storage", "Nearline Storage", "Coldline Storage"], "correct": [3]}, {"q": "You need to immediately change the storage class of an existing Google Cloud bucket and reduce service cost for infrequently accessed files stored in that bucket and for all future files. What should you do?", "opts": ["Use gsutil to rewrite the storage class for the bucket and change the default storage class for the bucket.", "Use gsutil to rewrite the storage class for the bucket and set up Object Lifecycle management on the bucket.", "Create a new bucket, change the default storage class, and set up Object Lifecycle management on the new bucket.", "Create a new bucket, change the default storage class, and import the files from the previous bucket."], "correct": [1]}, {"q": "You have a single binary application to run on Google Cloud Platform. You will automatically scale the application based on CPU usage using virtual machines directly. You need to ensure scaling is operationally efficient and completed as quickly as possible. What should you do?", "opts": ["Create a Google Kubernetes Engine cluster and use horizontal pod autoscaling.", "Create an instance template and use the template in a managed instance group with autoscaling configured.", "Create an instance template and use the template in a managed instance group that scales based on time of day.", "Use third-party tools to build automation around scaling based on Stackdriver CPU usage monitoring."], "correct": [1]}, {"q": "You need to set up permissions for a set of Compute Engine instances to enable them to write data into a particular Cloud Storage bucket. You want to follow Google-recommended practices. What should you do?", "opts": ["Create a service account with an access scope using 'https://www.googleapis.com/auth/devstorage.write_only'.", "Create a service account with an access scope using 'https://www.googleapis.com/auth/cloud-platform'.", "Create a service account and add it to the IAM role 'storage.objectCreator' for that bucket.", "Create a service account and add it to the IAM role 'storage.objectAdmin' for that bucket."], "correct": [2]}, {"q": "You are using Data Studio to visualize a table from BigQuery. At night, the daily summary is recalculated by overwriting the table. You noticed that the charts in Data Studio are broken. What should you do?", "opts": ["Use the BigQuery interface to review the nightly job and look for any errors.", "Review the Error Reporting page in the Cloud Console to find any errors.", "In Cloud Logging create a filter for your Data Studio report.", "Use Cloud Debugger to find out why the data was not refreshed correctly."], "correct": [0]}, {"q": "You have deployed multiple Linux instances on Compute Engine. You want to access all of these instances through SSH over the Internet without configuring specific access on existing and new instances. You do not want the Compute Engine instances to have a public IP. What should you do?", "opts": ["Configure Cloud Identity-Aware Proxy for HTTPS resources.", "Configure Cloud Identity-Aware Proxy for SSH and TCP resources.", "Create an SSH keypair and store the public key as a project-wide SSH Key.", "Create an SSH keypair and store the private key as a project-wide SSH Key."], "correct": [1]}, {"q": "You are using Container Registry to centrally store your company's container images in a separate project. In another project, you want to create a GKE cluster so that Kubernetes can download images from Container Registry. What should you do?", "opts": ["In the project where the images are stored, grant the Storage Object Viewer IAM role to the service account used by the Kubernetes nodes.", "When you create the GKE cluster, choose the Allow full access to all Cloud APIs option under Access scopes.", "Create a service account, give it access to Cloud Storage, and create a P12 key for this service account to use as imagePullSecrets in Kubernetes.", "Configure the ACLs on each image in Cloud Storage to give read-only access to the default Compute Engine service account."], "correct": [1]}, {"q": "You have one GCP account running in your default region and zone and another account running in a non-default region and zone. You want to start a new Compute Engine instance in these two accounts using the command line interface. What should you do?", "opts": ["Create two configurations using gcloud config configurations create [NAME]. Run gcloud config configurations activate [NAME] to switch between accounts.", "Create two configurations using gcloud config configurations create [NAME]. Run gcloud configurations list to start the Compute Engine instances.", "Activate two configurations using gcloud configurations activate [NAME]. Run gcloud config list to start the Compute Engine instances.", "Activate two configurations using gcloud configurations activate [NAME]. Run gcloud configurations list to start the Compute Engine instances."], "correct": [0]}, {"q": "You built an application on your development laptop that uses Application Default Credentials and works fine. You want to migrate this application to a Compute Engine VM using Google-recommended practices and minimal changes. What should you do?", "opts": ["Assign appropriate access for Google services to the service account used by the Compute Engine VM.", "Create a service account with appropriate access for Google services, and configure the application to use this account.", "Store credentials for service accounts in a config file and deploy this config file with your application.", "Store credentials for your user account in a config file and deploy this config file with your application."], "correct": [1]}, {"q": "Your development team needs a new Jenkins server for their project. You need to deploy the server using the fewest steps possible. What should you do?", "opts": ["Download and deploy the Jenkins Java WAR to App Engine Standard.", "Create a new Compute Engine instance and install Jenkins through the command line interface.", "Create a Kubernetes cluster on Compute Engine and create a deployment with the Jenkins Docker image.", "Use GCP Marketplace to launch the Jenkins solution."], "correct": [3]}, {"q": "You have a Linux VM that must connect to Cloud SQL. You created a service account with the appropriate access rights. You want to make sure that the VM uses this service account instead of the default Compute Engine service account. What should you do?", "opts": ["When creating the VM via the web console, specify the service account under the Identity and API Access section.", "Download a JSON Private Key for the service account and add it to the Project Metadata with key compute-engine-service-account.", "Download a JSON Private Key for the service account and add it to the Custom Metadata of the VM.", "Download a JSON Private Key for the service account and save the JSON under ~/.gcloud/compute-engine-service-account.json."], "correct": [0]}, {"q": "You have an object in a Cloud Storage bucket that you want to share with an external company. The object contains sensitive data. You want access to be removed after four hours. The external company does not have a Google account. What should you do?", "opts": ["Create a signed URL with a four-hour expiration and share the URL with the company.", "Set object access to 'public' and use object lifecycle management to remove the object after four hours.", "Configure the storage bucket as a static website and furnish the object's URL to the company, then delete the object after four hours.", "Create a new Cloud Storage bucket specifically for the external company, copy the object, and delete the bucket after four hours."], "correct": [0]}, {"q": "You deployed an LDAP server on Compute Engine that is reachable via TLS through port 636 using UDP. You want to make sure it is reachable by clients over that port. What should you do?", "opts": ["Add the network tag allow-udp-636 to the VM instance running the LDAP server.", "Create a route called allow-udp-636 and set the next hop to be the VM instance running the LDAP server.", "Add a network tag of your choice to the instance and create a firewall rule to allow ingress on UDP port 636 for that network tag.", "Add a network tag of your choice to the instance and create a firewall rule to allow egress on UDP port 636 for that network tag."], "correct": [2]}, {"q": "Your company runs its Linux workloads on Compute Engine. A new operations partner does not use Google Accounts. You need to grant access to the instances so they can maintain the installed tooling. What should you do?", "opts": ["Enable Cloud IAP for the Compute Engine instances, and add the operations partner as a Cloud IAP Tunnel User.", "Tag all the instances with the same network tag and create a firewall rule in the VPC to grant TCP access on port 22 for traffic from the operations partner to instances with the network tag.", "Set up Cloud VPN between your Google Cloud VPC and the internal network of the operations partner.", "Ask the operations partner to generate SSH key pairs, and add the public keys to the VM instances."], "correct": [3]}, {"q": "You've deployed a microservice to a GKE cluster. A database password is stored in plain text in the YAML file as an environment variable. You need to refactor this so the password is not stored in plain text following Google-recommended practices. What should you do?", "opts": ["Store the database password inside the Docker image of the container, not in the YAML file.", "Store the database password inside a Secret object and modify the YAML file to populate the DB_PASSWORD environment variable from the Secret.", "Store the database password inside a ConfigMap object and modify the YAML file to populate the DB_PASSWORD environment variable from the ConfigMap.", "Store the database password in a file inside a Kubernetes persistent volume, and use a persistent volume claim to mount the volume to the container."], "correct": [1]}, {"q": "You received a JSON file containing a private key of a Service Account for a Google Cloud project. You downloaded and installed the Cloud SDK and want to use this private key for authentication when performing gcloud commands. What should you do?", "opts": ["Use the command gcloud auth login and point it to the private key.", "Use the command gcloud auth activate-service-account and point it to the private key.", "Place the private key file in the installation directory of the Cloud SDK and rename it to 'credentials.json'.", "Place the private key file in your home directory and rename it to 'GOOGLE_APPLICATION_CREDENTIALS'."], "correct": [1]}, {"q": "Your company rents out construction equipment with multiple sensors that send event information every few seconds. You need to retrieve consistent data based on the time of the event. Storing and retrieving individual signals should be atomic. What should you do?", "opts": ["Create a file in Cloud Storage per device and append new data to that file.", "Create a file in Cloud Filestore per device and append new data to that file.", "Ingest the data into Datastore and store data in an entity group based on the device.", "Ingest the data into Cloud Bigtable and create a row key based on the event timestamp."], "correct": [3]}, {"q": "Your organization is a financial company that needs to store audit log files for 3 years across hundreds of Google Cloud projects. You need to implement a cost-effective approach for log file retention. What should you do?", "opts": ["Create an export to the sink that saves logs from Cloud Audit to BigQuery.", "Create an export to the sink that saves logs from Cloud Audit to a Coldline Storage bucket.", "Write a custom script that uses logging API to copy the logs from Stackdriver logs to BigQuery.", "Export these logs to Cloud Pub/Sub and write a Cloud Dataflow pipeline to store logs to Cloud SQL."], "correct": [0]}, {"q": "You want to verify the IAM users and roles assigned within a GCP project named my-project. What should you do?", "opts": ["Run gcloud iam roles list and review the output section.", "Run gcloud iam service-accounts list and review the output section.", "Navigate to the project and then to the IAM section in the GCP Console and review the members and roles.", "Navigate to the project and then to the Roles section in the GCP Console and review the roles and status."], "correct": [2]}, {"q": "Your team maintains infrastructure for your organization. The current infrastructure requires changes. You need to share your proposed changes with the rest of the team following Google's recommended best practices. What should you do?", "opts": ["Use Deployment Manager templates to describe the proposed changes and store them in a Cloud Storage bucket.", "Use Deployment Manager templates to describe the proposed changes and store them in Cloud Source Repositories.", "Apply the change in a development environment, run gcloud compute instances list, and then save the output in a shared Storage bucket.", "Apply the change in a development environment, run gcloud compute instances list, and then save the output in Cloud Source Repositories."], "correct": [1]}, {"q": "Your organization needs to grant users access to query datasets in BigQuery but prevent them from accidentally deleting the datasets. You want a solution that follows Google-recommended practices. What should you do?", "opts": ["Add users to roles/bigquery.user role only, instead of roles/bigquery.dataOwner.", "Add users to roles/bigquery.dataEditor role only, instead of roles/bigquery.dataOwner.", "Create a custom role by removing delete permissions, and add users to that role only.", "Create a custom role by removing delete permissions, add users to the group, and then add the group to the custom role."], "correct": [1]}, {"q": "You are deploying an application to a Compute Engine VM in a managed instance group. The application must be running at all times, but only a single instance of the VM should run per GCP project. How should you configure the instance group?", "opts": ["Set autoscaling to On, set the minimum number of instances to 1, and then set the maximum number of instances to 1.", "Set autoscaling to Off, set the minimum number of instances to 1, and then set the maximum number of instances to 1.", "Set autoscaling to On, set the minimum number of instances to 1, and then set the maximum number of instances to 2.", "Set autoscaling to Off, set the minimum number of instances to 1, and then set the maximum number of instances to 2."], "correct": [1]}, {"q": "You create a new Google Kubernetes Engine (GKE) cluster and want to make sure that it always runs a supported and stable version of Kubernetes. What should you do?", "opts": ["Enable the Node Auto-Repair feature for your GKE cluster.", "Enable the Node Auto-Upgrades feature for your GKE cluster.", "Select the latest available cluster version for your GKE cluster.", "Select 'Container-Optimized OS (cos)' as a node image for your GKE cluster."], "correct": [1]}, {"q": "You are the team lead of a group of 10 developers. Each developer has an individual Google Cloud Project as a sandbox. You want to be notified if any developer spends above $500 per month. What should you do?", "opts": ["Create a single budget for all projects and configure budget alerts on this budget.", "Create a separate billing account per sandbox project and enable BigQuery billing export and create a Data Studio dashboard.", "Create a budget per project and configure budget alerts on all of these budgets.", "Create a single billing account for all sandbox projects and enable BigQuery billing export and create a Data Studio dashboard."], "correct": [2]}, {"q": "You have an application that looks for its licensing server on IP 10.0.3.21. You need to deploy the licensing server on Compute Engine. You do not want to change the configuration of the application. What should you do?", "opts": ["Reserve the IP 10.0.3.21 as a static internal IP address using gcloud and assign it to the licensing server.", "Reserve the IP 10.0.3.21 as a static public IP address using gcloud and assign it to the licensing server.", "Use the IP 10.0.3.21 as a custom ephemeral IP address and assign it to the licensing server.", "Start the licensing server with an automatic ephemeral IP address, and then promote it to a static internal IP address."], "correct": [0]}, {"q": "You deployed an App Engine application using gcloud app deploy, but it did not deploy to the intended project. You want to find out why this happened and where the application deployed. What should you do?", "opts": ["Check the app.yaml file for your application and check project settings.", "Check the web-application.xml file for your application and check project settings.", "Go to Deployment Manager and review settings for deployment of applications.", "Go to Cloud Shell and run gcloud config list to review the Google Cloud configuration used for deployment."], "correct": [3]}, {"q": "You need to add a group of new users to Cloud Identity. Some of the users already have existing Google accounts. You want to follow Google's recommended practices and avoid conflicting accounts. What should you do?", "opts": ["Invite the user to transfer their existing account.", "Invite the user to use an email alias to resolve the conflict.", "Tell the user that they must delete their existing account.", "Tell the user to remove all personal email from the existing account."], "correct": [1]}, {"q": "You are working for a hospital that stores medical images on-premises. The hospital wants to use Cloud Storage for archival storage with an automated process to upload new medical images. What should you do?", "opts": ["Deploy a Dataflow job from the batch template 'Datastore to Cloud Storage' and schedule the batch job on the desired interval.", "In the Cloud Console, go to Cloud Storage and upload the relevant images to the appropriate bucket.", "Create a script that uses the gsutil command line interface to synchronize the on-premises storage with Cloud Storage and schedule the script as a cron job.", "Create a Pub/Sub topic, enable a Cloud Storage trigger for the Pub/Sub topic, and create an application that sends all medical images to the Pub/Sub topic."], "correct": [2]}, {"q": "You are configuring service accounts for an application spanning multiple projects. VMs running in the web-applications project need access to BigQuery datasets in crm-databases-proj. Following Google-recommended practices, what should you do?", "opts": ["Give 'project owner' for web-applications appropriate roles to crm-databases-proj.", "Give 'project owner' role to crm-databases-proj and the web-applications project.", "Give 'project owner' role to crm-databases-proj and bigquery.dataViewer role to web-applications.", "Give bigquery.dataViewer role to crm-databases-proj and appropriate roles to web-applications."], "correct": [3]}, {"q": "You are hosting an application on bare-metal servers in your own data center. The application needs access to Cloud Storage. Security policies prevent the servers from having public IP addresses or internet access. Following Google-recommended practices, what should you do?", "opts": ["Use nslookup to get the IP address for storage.googleapis.com. Negotiate with the security team to give a public IP address to the servers.", "Using Cloud VPN, create a VPN tunnel to a VPC in GCP and install a Squid proxy server on a Compute Engine instance to proxy access to Cloud Storage.", "Use Migrate for Compute Engine (formerly Velostrata) to migrate the servers to Compute Engine and create an internal load balancer using storage.googleapis.com as backend.", "Using Cloud VPN or Interconnect, create a tunnel to a VPC in GCP. Use Cloud Router to create a custom route advertisement for 199.36.153.4/30 and configure your DNS server to resolve *.googleapis.com as a CNAME to restricted.googleapis.com."], "correct": [3]}, {"q": "You want to add a new auditor to a Google Cloud Platform project. The auditor should be allowed to read, but not modify, all project items. How should you configure the auditor's permissions?", "opts": ["Create a custom role with view-only project permission and add the user's account to the custom role.", "Create a custom role with view-only service permission and add the user's account to the custom role.", "Select the built-in IAM project Viewer role and add the user's account to this role.", "Select the built-in IAM service Viewer role and add the user's account to this role."], "correct": [2]}, {"q": "Your organization has user identities in Active Directory. Your organization wants to use Active Directory as their source of truth for identities and have full control over the Google accounts used by employees. What should you do?", "opts": ["Use Google Cloud Directory Sync (GCDS) to synchronize users into Cloud Identity.", "Use the Cloud Identity APIs and write a script to synchronize users to Cloud Identity.", "Export users from Active Directory as a CSV and import them to Cloud Identity via the Admin Console.", "Ask each employee to create a Google account using self-signup and require their company email address and password."], "correct": [0]}, {"q": "You have sensitive data stored in three Cloud Storage buckets with data access logging enabled. You want to verify activities for a particular user for these buckets, including addition of metadata labels and which files have been viewed. What should you do?", "opts": ["Using the GCP Console, filter the Activity log to view the information.", "Using the GCP Console, filter the Stackdriver log to view the information.", "View the bucket in the Storage section of the GCP Console.", "Create a trace in Stackdriver to view the information."], "correct": [0]}, {"q": "You have downloaded and installed the gcloud CLI and authenticated with your Google Account. Most of your Compute Engine instances run in the europe-west1-d zone. You want to avoid having to specify this zone with each CLI command. What should you do?", "opts": ["Set the europe-west1-d zone as the default zone using the gcloud config subcommand.", "In the Settings page for Compute Engine under Default location, set the zone to europe-west1-d.", "In the CLI installation directory, create a file called default.conf containing zone=europe-west1-d.", "Create a Metadata entry on the Compute Engine page with key compute/zone and value europe-west1-d."], "correct": [0]}, {"q": "You want to send and consume Cloud Pub/Sub messages from your App Engine application. The Cloud Pub/Sub API is currently disabled. You will use a service account to authenticate your application. What should you do?", "opts": ["Enable the Cloud Pub/Sub API in the API Library on the GCP Console.", "Rely on the automatic enablement of the Cloud Pub/Sub API when the Service Account accesses it.", "Use Deployment Manager to deploy your application and rely on the automatic enablement of all APIs used.", "Grant the App Engine Default service account the role of Cloud Pub/Sub Admin and have your application enable the API on the first connection."], "correct": [0]}, {"q": "You are building an application that stores relational data from users across the globe. Your CTO is concerned about the scaling requirements because the size of the user base is unknown. You need to implement a database solution that can scale with your user growth with minimum configuration changes. Which storage solution should you use?", "opts": ["Cloud SQL", "Cloud Spanner", "Cloud Firestore", "Cloud Datastore"], "correct": [1]}, {"q": "You are building an application that processes data files from thousands of suppliers. You need to restrict access so suppliers can only access their own data, give suppliers write access for only 30 minutes, and delete data over 45 days old with minimal maintenance. Which two strategies should you use? (Choose two.)", "opts": ["Build a lifecycle policy to delete Cloud Storage objects after 45 days.", "Use signed URLs to allow suppliers limited time access to store their objects.", "Set up an SFTP server for your application, and create a separate user for each supplier.", "Build a Cloud function that triggers a timer of 45 days to delete objects that have expired.", "Develop a script that loops through all Cloud Storage buckets and deletes any buckets older than 45 days."], "correct": [0, 1]}, {"q": "You need to create a copy of a custom Compute Engine VM to facilitate an expected increase in application traffic. What should you do?", "opts": ["Create a Compute Engine snapshot of your base VM and create your images from that snapshot.", "Create a Compute Engine snapshot of your base VM and create your instances from that snapshot.", "Create a custom Compute Engine image from a snapshot and create your images from that image.", "Create a custom Compute Engine image from a snapshot and create your instances from that image."], "correct": [3]}, {"q": "Your company implemented BigQuery as an enterprise data warehouse. Users from multiple business units run queries on this data warehouse. However, query costs are very high and you need to control costs. Which two methods should you use? (Choose two.)", "opts": ["Split the users from business units to multiple projects.", "Apply a user- or project-level custom query quota for BigQuery data warehouse.", "Create separate copies of your BigQuery data warehouse for each business unit.", "Split your BigQuery data warehouse into multiple data warehouses for each business unit.", "Change your BigQuery query model from on-demand to flat rate and apply the appropriate number of slots to each project."], "correct": [1, 4]}, {"q": "Your company set up a complex organizational structure on Google Cloud Platform with hundreds of folders and projects. Only a few team members should be able to view the hierarchical structure. You need to assign minimum permissions following Google-recommended practices. What should you do?", "opts": ["Add the users to roles/browser role.", "Add the users to roles/iam.roleViewer role.", "Add the users to a group, and add this group to roles/browser role.", "Add the users to a group, and add this group to roles/iam.roleViewer role."], "correct": [2]}, {"q": "Your organization has a dedicated person who creates and manages all service accounts for Google Cloud projects. You need to assign this person the minimum role for projects. What should you do?", "opts": ["Add the user to roles/iam.roleAdmin role.", "Add the user to roles/iam.securityAdmin role.", "Add the user to roles/iam.serviceAccountUser role.", "Add the user to roles/iam.serviceAccountAdmin role."], "correct": [3]}, {"q": "You need to monitor resources distributed over different projects in Google Cloud Platform. You want to consolidate reporting under the same Stackdriver Monitoring dashboard. What should you do?", "opts": ["Use Shared VPC to connect all projects, and link Stackdriver to one of the projects.", "For each project, create a Stackdriver account and in each project create a service account with the role of Stackdriver Account Editor in all other projects.", "Configure a single Stackdriver account, and link all projects to the same account.", "Configure a single Stackdriver account for one of the projects and in Stackdriver, create a Group with the other project names as criteria."], "correct": [2]}, {"q": "You are running an application on multiple VMs in a managed instance group with autoscaling enabled. Instances are added when CPU utilization goes above 80%. The initial delay for HTTP health checks is 30 seconds, but VMs take 3 minutes to become available for users. The instance group adds more instances than necessary. What should you do?", "opts": ["Set the maximum number of instances to 1.", "Decrease the maximum number of instances to 3.", "Use a TCP health check instead of an HTTP health check.", "Increase the initial delay of the HTTP health check to 200 seconds."], "correct": [3]}, {"q": "Your Dataproc cluster runs in a single VPC network in a single subnet with range 172.16.20.128/25. There are no private IP addresses available. You want to add new VMs to communicate with your cluster using the minimum number of steps. What should you do?", "opts": ["Modify the existing subnet range to 172.16.20.0/24.", "Create a new Secondary IP Range in the VPC and configure the VMs to use that range.", "Create a new VPC network for the VMs and enable VPC Peering between the VMs' VPC network and the Dataproc cluster VPC network.", "Create a new VPC network for the VMs with a subnet of 172.32.0.0/16, enable VPC network Peering between the Dataproc VPC network and the VMs VPC network, and configure a custom Route exchange."], "correct": [1]}];
+
+// Drag & drop questions
+const DD_QUESTIONS = [];
+
+const TOTAL = QUESTIONS.length + DD_QUESTIONS.length;
+let current = 0;
+let score = 0;
+let answered = false;
+let selected = [];
+let failures = [];
+let userAnswers = [];
+let startTime = Date.now();
+let timerInterval;
+let elapsedSecs = 0;
+let EXAM = []; // shuffled questions for this session
+
+// Shuffle array (Fisher-Yates)
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build a shuffled exam: randomize question order AND option order
+// Correct indices are remapped to match the new option positions
+function buildExam() {
+  // Shuffle regular questions + options
+  const shuffledQs = shuffle(QUESTIONS).map(q => {
+    const indexed = q.opts.map((text, i) => ({ text, origIdx: i }));
+    const shuffledOpts = shuffle(indexed);
+    const correctSet = new Set(q.correct);
+    const newCorrect = shuffledOpts
+      .map((opt, newIdx) => correctSet.has(opt.origIdx) ? newIdx : -1)
+      .filter(i => i !== -1);
+    return { q: q.q, opts: shuffledOpts.map(o => o.text), correct: newCorrect };
+  });
+  // Shuffle DD questions (also shuffle items order)
+  const shuffledDD = shuffle(DD_QUESTIONS).map(q => ({
+    type: 'dragdrop',
+    q: q.q,
+    items: shuffle(q.items)
+  }));
+  // Interleave all questions randomly
+  return shuffle([...shuffledQs, ...shuffledDD]);
+}
+
+// Start timer
+function startTimer() {
+  timerInterval = setInterval(() => {
+    elapsedSecs++;
+    const m = String(Math.floor(elapsedSecs / 60)).padStart(2, '0');
+    const s = String(elapsedSecs % 60).padStart(2, '0');
+    const el = document.getElementById('timer');
+    el.textContent = m + ':' + s;
+  }, 1000);
+}
+
+const CHECK_SVG = `<svg class="check-icon" viewBox="0 0 12 12"><polyline points="1.5,6 4.5,9 10.5,3" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const X_SVG = `<svg class="check-icon" viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10" stroke="white" stroke-width="1.8" stroke-linecap="round"/><line x1="10" y1="2" x2="2" y2="10" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+
+function render() {
+  const q = EXAM[current];
+
+  document.getElementById('progressFill').style.width = ((current / TOTAL) * 100) + '%';
+  document.getElementById('progressText').textContent = (current) + ' / ' + TOTAL;
+  document.getElementById('qNum').textContent = 'Q' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  const btn = document.getElementById('btnNext');
+  btn.className = 'btn-next';
+  btn.textContent = current === TOTAL - 1 ? 'Finish Exam' : 'Next →';
+  if (current === TOTAL - 1) btn.classList.add('finish');
+
+  document.getElementById('navInfo').textContent = '';
+  answered = false;
+  selected = [];
+
+  if (q.type === 'dragdrop') {
+    renderDragDrop(q);
+  } else {
+    renderMCQ(q);
+  }
+}
+
+function renderMCQ(q) {
+  const isMulti = q.correct.length > 1;
+  const instrEl = document.getElementById('qInstruction');
+  if (isMulti) {
+    instrEl.innerHTML = '<span class="q-instruction">Select ' + q.correct.length + ' answers</span>';
+  } else {
+    instrEl.innerHTML = '';
+  }
+  const list = document.getElementById('optsList');
+  list.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    const checkClass = isMulti ? 'opt-check' : 'opt-check round';
+    btn.innerHTML = `<span class="${checkClass}" id="chk${i}"></span><span>${opt}</span>`;
+    btn.onclick = () => toggleOption(i);
+    list.appendChild(btn);
+  });
+}
+
+// ── DRAG & DROP RENDER ──
+let ddState = {}; // { dropIdx: labelText or null }
+let dragItem = null;
+
+function renderDragDrop(q) {
+  document.getElementById('qInstruction').innerHTML = '<span class="q-instruction">Drag each item to its matching purpose</span>';
+  ddState = {};
+  q.items.forEach((_, i) => ddState[i] = null);
+
+  const list = document.getElementById('optsList');
+  list.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'dd-wrap';
+
+  // Left col: draggable chips
+  const leftCol = document.createElement('div');
+  leftCol.innerHTML = '<div class="dd-col-title">Recommendations</div>';
+  const sources = document.createElement('div');
+  sources.className = 'dd-sources';
+  sources.id = 'ddSources';
+
+  q.items.forEach((item, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'dd-chip';
+    chip.textContent = item.label;
+    chip.dataset.label = item.label;
+    chip.draggable = true;
+    chip.id = 'chip_' + i;
+
+    // Desktop drag
+    chip.addEventListener('dragstart', e => {
+      dragItem = chip;
+      chip.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', item.label);
+    });
+    chip.addEventListener('dragend', () => chip.classList.remove('dragging'));
+
+    // Touch drag
+    chip.addEventListener('touchstart', touchStart, {passive:true});
+    chip.addEventListener('touchmove', touchMove, {passive:false});
+    chip.addEventListener('touchend', touchEnd);
+
+    sources.appendChild(chip);
+  });
+
+  leftCol.appendChild(sources);
+
+  // Right col: drop zones
+  const rightCol = document.createElement('div');
+  rightCol.innerHTML = '<div class="dd-col-title">Purposes</div>';
+  const targets = document.createElement('div');
+  targets.className = 'dd-targets';
+
+  q.items.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'dd-target-row';
+
+    const drop = document.createElement('div');
+    drop.className = 'dd-drop';
+    drop.dataset.idx = i;
+    drop.id = 'drop_' + i;
+
+    drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', e => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      const label = e.dataTransfer.getData('text/plain');
+      placeChip(label, i);
+    });
+
+    const purpose = document.createElement('div');
+    purpose.className = 'dd-purpose';
+    purpose.textContent = item.purpose;
+
+    row.appendChild(drop);
+    row.appendChild(purpose);
+    targets.appendChild(row);
+  });
+
+  rightCol.appendChild(targets);
+  wrap.appendChild(leftCol);
+  wrap.appendChild(rightCol);
+  list.appendChild(wrap);
+
+  // Check button
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'dd-check-btn';
+  checkBtn.id = 'ddCheckBtn';
+  checkBtn.textContent = 'Check Answers';
+  checkBtn.disabled = true;
+  checkBtn.onclick = () => confirmDragDrop(q);
+  list.appendChild(checkBtn);
+}
+
+function placeChip(label, dropIdx) {
+  const q = EXAM[current];
+  // If drop already has a chip, return it to source
+  if (ddState[dropIdx] !== null) {
+    returnChipToSource(ddState[dropIdx]);
+  }
+  // If chip was in another drop, clear that drop
+  Object.keys(ddState).forEach(k => {
+    if (ddState[k] === label && parseInt(k) !== dropIdx) {
+      ddState[k] = null;
+      document.getElementById('drop_' + k).innerHTML = '';
+    }
+  });
+
+  ddState[dropIdx] = label;
+
+  const drop = document.getElementById('drop_' + dropIdx);
+  drop.innerHTML = '';
+  const mini = document.createElement('div');
+  mini.className = 'dd-chip';
+  mini.textContent = label;
+  mini.dataset.label = label;
+  mini.style.cursor = 'pointer';
+  mini.title = 'Click to remove';
+  mini.onclick = () => { returnChipToSource(label); ddState[dropIdx] = null; drop.innerHTML = ''; updateDDCheck(); };
+  drop.appendChild(mini);
+
+  // Mark source as placed
+  const sourceChip = document.querySelector('#ddSources .dd-chip[data-label="' + CSS.escape(label) + '"]');
+  if (sourceChip) sourceChip.classList.add('placed');
+
+  updateDDCheck();
+}
+
+function returnChipToSource(label) {
+  const sourceChip = document.querySelector('#ddSources .dd-chip[data-label="' + CSS.escape(label) + '"]');
+  if (sourceChip) sourceChip.classList.remove('placed');
+}
+
+function updateDDCheck() {
+  const allPlaced = Object.values(ddState).every(v => v !== null);
+  const btn = document.getElementById('ddCheckBtn');
+  if (btn) btn.disabled = !allPlaced;
+}
+
+function confirmDragDrop(q) {
+  answered = true;
+  let correct = true;
+  q.items.forEach((item, i) => {
+    const drop = document.getElementById('drop_' + i);
+    const placed = ddState[i];
+    const isRight = placed === item.label;
+    if (!isRight) correct = false;
+    drop.classList.add(isRight ? 'correct-drop' : 'wrong-drop');
+    if (drop.firstChild) drop.firstChild.classList.add(isRight ? 'correct-chip' : 'wrong-chip');
+  });
+
+  document.getElementById('ddCheckBtn').disabled = true;
+  // Disable source chips
+  document.querySelectorAll('#ddSources .dd-chip').forEach(c => { c.draggable = false; c.style.pointerEvents = 'none'; });
+
+  if (correct) {
+    score++;
+    const fb = document.getElementById('feedbackBox');
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '✓ Correct! All items matched correctly.';
+  } else {
+    const fb = document.getElementById('feedbackBox');
+    const correctMap = q.items.map(it => it.label + ' → ' + it.purpose.substring(0, 40) + '...').join('<br>');
+    fb.className = 'feedback err show';
+    fb.innerHTML = '✗ Incorrect. Correct matches:<br>' + correctMap;
+    failures.push({ idx: current, selected: [], isDragDrop: true, ddState: {...ddState}, q });
+  }
+
+  userAnswers[current] = { selected: [], correct, isDragDrop: true, ddState: {...ddState}, qItems: q.items };
+  document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('progressText').textContent = (current + 1) + ' / ' + TOTAL;
+  document.getElementById('progressFill').style.width = (((current + 1) / TOTAL) * 100) + '%';
+}
+
+// ── TOUCH DRAG ──
+let touchClone = null;
+let touchSourceChip = null;
+
+function touchStart(e) {
+  touchSourceChip = e.currentTarget;
+  const rect = touchSourceChip.getBoundingClientRect();
+  touchClone = touchSourceChip.cloneNode(true);
+  touchClone.style.cssText = 'position:fixed;pointer-events:none;opacity:0.8;z-index:9999;width:' + rect.width + 'px;';
+  touchClone.style.left = rect.left + 'px';
+  touchClone.style.top = rect.top + 'px';
+  document.body.appendChild(touchClone);
+}
+
+function touchMove(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  touchClone.style.left = (t.clientX - 60) + 'px';
+  touchClone.style.top  = (t.clientY - 20) + 'px';
+  document.querySelectorAll('.dd-drop').forEach(d => d.classList.remove('over'));
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const drop = el ? el.closest('.dd-drop') : null;
+  if (drop) drop.classList.add('over');
+}
+
+function touchEnd(e) {
+  if (touchClone) { touchClone.remove(); touchClone = null; }
+  document.querySelectorAll('.dd-drop').forEach(d => d.classList.remove('over'));
+  const t = e.changedTouches[0];
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const drop = el ? el.closest('.dd-drop') : null;
+  if (drop && touchSourceChip) {
+    placeChip(touchSourceChip.dataset.label, parseInt(drop.dataset.idx));
+  }
+  touchSourceChip = null;
+}
+
+function toggleOption(idx) {
+  if (answered) return;
+  const q = EXAM[current];
+  if (q.type === 'dragdrop') return;
+  const isMulti = q.correct.length > 1;
+  const btns = document.querySelectorAll('.opt');
+
+  if (!isMulti) {
+    // single select — confirm immediately
+    selected = [idx];
+    confirmAnswer();
+    return;
+  }
+
+  // multi select — toggle
+  const pos = selected.indexOf(idx);
+  if (pos === -1) {
+    if (selected.length < q.correct.length) {
+      selected.push(idx);
+      btns[idx].classList.add('selected');
+      document.getElementById('chk' + idx).innerHTML = CHECK_SVG;
+    }
+  } else {
+    selected.splice(pos, 1);
+    btns[idx].classList.remove('selected');
+    document.getElementById('chk' + idx).innerHTML = '';
+  }
+
+  const navInfo = document.getElementById('navInfo');
+  navInfo.textContent = selected.length + ' / ' + q.correct.length + ' selected';
+
+  if (selected.length === q.correct.length) {
+    confirmAnswer();
+  }
+}
+
+function confirmAnswer() {
+  if (answered) return;
+  answered = true;
+
+  const q = EXAM[current];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+
+  const correctSet = new Set(q.correct);
+  const selectedSet = new Set(selected);
+  const isCorrect = q.correct.length === selected.length && q.correct.every(c => selectedSet.has(c));
+
+  // Color options
+  btns.forEach((btn, i) => {
+    const chk = document.getElementById('chk' + i);
+    if (selectedSet.has(i) && correctSet.has(i)) {
+      btn.classList.add('correct');
+      chk.innerHTML = CHECK_SVG;
+    } else if (selectedSet.has(i) && !correctSet.has(i)) {
+      btn.classList.add('wrong');
+      chk.innerHTML = X_SVG;
+    } else if (!selectedSet.has(i) && correctSet.has(i)) {
+      btn.classList.add('missed');
+      chk.innerHTML = CHECK_SVG;
+    }
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '✓ Correct!';
+  } else {
+    const correctLabels = q.correct.map(c => q.opts[c]).join(', ');
+    fb.className = 'feedback err show';
+    fb.innerHTML = '✗ Incorrect. Correct answer' + (q.correct.length > 1 ? 's' : '') + ': <strong>' + correctLabels + '</strong>';
+    failures.push({ idx: current, selected: [...selected] });
+  }
+
+  userAnswers[current] = { selected: [...selected], correct: isCorrect };
+  document.getElementById('navInfo').textContent = '';
+  document.getElementById('btnNext').classList.add('visible');
+  document.getElementById('progressText').textContent = (current + 1) + ' / ' + TOTAL;
+  document.getElementById('progressFill').style.width = (((current + 1) / TOTAL) * 100) + '%';
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  current++;
+  if (current >= TOTAL) showResults();
+  else render();
+});
+
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('examSection').style.display = 'none';
+  document.getElementById('resultsSection').className = 'results show';
+
+  const pct = Math.round((score / TOTAL) * 100);
+  const pass = pct >= 70;
+
+  document.getElementById('scoreDisplay').textContent = pct + '%';
+  document.getElementById('scoreDisplay').className = 'score-display ' + (pass ? 'pass' : 'fail');
+  document.getElementById('scoreLabel').textContent = score + ' correct of ' + TOTAL + ' questions';
+
+  const badge = document.getElementById('gradeBadge');
+  badge.textContent = pass ? '✓ PASS' : '✗ NEEDS IMPROVEMENT';
+  badge.className = 'grade-badge ' + (pass ? 'pass' : 'fail');
+
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = TOTAL - score;
+  const m = String(Math.floor(elapsedSecs / 60)).padStart(2, '0');
+  const s = String(elapsedSecs % 60).padStart(2, '0');
+  document.getElementById('statTime').textContent = m + ':' + s;
+
+  // Build failures section
+  const wrap = document.getElementById('failuresWrap');
+  if (failures.length === 0) {
+    wrap.innerHTML = '<div style="text-align:center; padding:20px; color:var(--green)">🎉 Perfect score! No failures.</div>';
+  } else {
+    let html = '<div class="section-title" style="margin-top:8px">Incorrect Answers (' + failures.length + ')</div>';
+    failures.forEach((f, fi) => {
+      const q = EXAM[f.idx];
+      let yourAns, rightAns;
+      if (f.isDragDrop) {
+        const items = f.q ? f.q.items : q.items;
+        yourAns = Object.entries(f.ddState).map(([i, lbl]) => (lbl || '(empty)') + ' → ' + (items[i] ? items[i].purpose.substring(0,40)+'...' : '')).join('<br>');
+        rightAns = items.map(it => it.label + ' → ' + it.purpose.substring(0,40)+'...').join('<br>');
+      } else {
+        yourAns = f.selected.map(i => q.opts[i]).join(', ') || '(none)';
+        rightAns = q.correct.map(i => q.opts[i]).join(', ');
+      }
+      html += `<div class="fail-card">
+        <div class="fail-num">Question ${f.idx + 1}</div>
+        <div class="fail-q">${q.q}</div>
+        <div class="fail-row"><span class="fail-label yours">Your answer</span><span class="fail-answer">${yourAns}</span></div>
+        <div class="fail-row"><span class="fail-label right">Correct</span><span class="fail-answer ok">${rightAns}</span></div>
+      </div>`;
+    });
+    wrap.innerHTML = html;
+  }
+}
+
+function showReview() {
+  document.getElementById('resultsSection').className = 'results';
+  document.getElementById('reviewSection').className = 'review-section show';
+
+  let html = '';
+  EXAM.forEach((q, i) => {
+    const ua = userAnswers[i];
+    const isCorrect = ua && ua.correct;
+    let optsHtml = '';
+
+    if (q.type === 'dragdrop') {
+      const items = ua ? ua.qItems : q.items;
+      items.forEach((item, j) => {
+        const placed = ua ? ua.ddState[j] : null;
+        const right = placed === item.label;
+        const cls = !ua ? '' : (right ? 'correct' : 'wrong');
+        const icon = right ? CHECK_SVG : (ua ? X_SVG : '');
+        optsHtml += `<div class="opt ${cls}" style="cursor:default;margin-bottom:7px"><span class="opt-check round">${icon}</span><span><strong>${placed || '(not placed)'}</strong> → ${item.purpose.substring(0,60)}...</span></div>`;
+      });
+    } else {
+      const correctSet = new Set(q.correct);
+      const selectedSet = ua ? new Set(ua.selected) : new Set();
+      q.opts.forEach((opt, j) => {
+        let cls = '';
+        if (selectedSet.has(j) && correctSet.has(j)) cls = 'correct';
+        else if (selectedSet.has(j) && !correctSet.has(j)) cls = 'wrong';
+        else if (!selectedSet.has(j) && correctSet.has(j)) cls = 'missed';
+        const icon = cls === 'correct' || cls === 'missed' ? CHECK_SVG : (cls === 'wrong' ? X_SVG : '');
+        const chkCls = q.correct.length > 1 ? 'opt-check' : 'opt-check round';
+        optsHtml += `<div class="opt ${cls}" style="cursor:default;margin-bottom:7px"><span class="${chkCls}">${icon}</span><span>${opt}</span></div>`;
+      });
+    }
+
+    html += `<div class="review-card ${isCorrect ? 'r-correct' : 'r-wrong'}">
+      <span class="review-badge ${isCorrect ? 'ok' : 'err'}">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</span>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Q${i+1}${q.type === 'dragdrop' ? ' · Drag & Drop' : ''}</div>
+      <div style="font-weight:500;margin-bottom:14px;white-space:pre-wrap">${q.q}</div>
+      ${optsHtml}
+    </div>`;
+  });
+
+  document.getElementById('reviewContent').innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function backToResults() {
+  document.getElementById('reviewSection').className = 'review-section';
+  document.getElementById('resultsSection').className = 'results show';
+  window.scrollTo(0, 0);
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  answered = false;
+  selected = [];
+  failures = [];
+  userAnswers = [];
+  elapsedSecs = 0;
+  EXAM = buildExam();
+  clearInterval(timerInterval);
+  document.getElementById('timer').textContent = '00:00';
+  document.getElementById('resultsSection').className = 'results';
+  document.getElementById('reviewSection').className = 'review-section';
+  document.getElementById('examSection').style.display = 'block';
+  startTimer();
+  render();
+  window.scrollTo(0, 0);
+}
+
+EXAM = buildExam();
+startTimer();
+render();
+</script>
+</body>
+</html>
